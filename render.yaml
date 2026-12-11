@@ -1,0 +1,94 @@
+# Render Blueprint for Sahayak AI (Managed PostgreSQL + FastAPI Vision + Unified Node/React Web App)
+# Deploy via Render Dashboard -> New + -> Blueprint -> connect your GitHub repository.
+
+databases:
+  - name: sahayak-db
+    databaseName: sahayak
+    user: sahayak
+    plan: free # Upgrade to 'basic-256mb' or higher for non-expiring production PostgreSQL
+    postgresMajorVersion: "16"
+
+envVarGroups:
+  - name: sahayak-shared-secrets
+    envVars:
+      - key: AI_SERVICE_KEY
+        generateValue: true
+
+services:
+  # 1. Python FastAPI AI Shelf Vision Engine (OpenCV + Gemini Vision)
+  - type: web
+    name: sahayak-ai-vision
+    runtime: python
+    plan: free # Upgrade to 'starter' to eliminate cold starts
+    rootDir: ai-service
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: sahayak-shared-secrets
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false # Enter your Google Gemini API key in Render Dashboard (optional for Demo Vision Mode)
+      - key: AI_MAX_IMAGE_SIDE
+        value: "1600"
+
+  # 2. Unified Express REST API + Built React 19 Single-Page Application
+  - type: web
+    name: sahayak-web
+    runtime: node
+    plan: free # Upgrade to 'starter' if attaching a Render Persistent Disk for uploaded photos
+    buildCommand: npm run render:build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    # Uncomment the disk block below when using a paid Render plan ('starter' or above)
+    # so uploaded product & scan images persist across container redeploys:
+    # disk:
+    #   name: sahayak-uploads
+    #   mountPath: /var/data/uploads
+    #   sizeGB: 1
+    envVars:
+      - fromGroup: sahayak-shared-secrets
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sahayak-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OTP_HASH_SECRET
+        generateValue: true
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: sahayak-ai-vision
+          property: hostport
+      - key: CLIENT_DIST_DIR
+        value: ../client/dist
+      - key: UPLOAD_DIR
+        value: ./data/uploads # Set to /var/data/uploads if enabling the persistent disk above
+      # Demo OTP is enabled initially so you can sign in immediately without paid SMS credentials.
+      # Set DEMO_OTP_MODE=false and ALLOW_DEMO_IN_PRODUCTION=false once Twilio Verify is configured.
+      - key: DEMO_OTP_MODE
+        value: "true"
+      - key: ALLOW_DEMO_IN_PRODUCTION
+        value: "true"
+      - key: CLIENT_ORIGIN
+        sync: false # Optional custom domain(s); Render's own RENDER_EXTERNAL_URL is allowed automatically
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_VERIFY_SERVICE_SID
+        sync: false
+      - key: WHATSAPP_CLOUD_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false

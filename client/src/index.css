@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0B0D10;
+  --panel: #12151B;
+  --panel-2: #181C24;
+  --panel-3: #202631;
+  --text: #f5f1e8;
+  --muted: #9ca3af;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --orange: #F59E0B;
+  --green: #10B981;
+  --amber: #F59E0B;
+  --red: #EF4444;
+  --blue: #5794ff;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background:
+      radial-gradient(circle at 82% 0%, rgba(245, 158, 11, 0.09), transparent 28rem),
+      var(--bg);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+  }
+}
+
+.font-devanagari {
+  font-family: "Noto Sans Devanagari", sans-serif;
+}
+
+@keyframes scanBeam {
+  0%, 100% { top: 10%; }
+  50% { top: 84%; }
+}
+
+@keyframes phoneFloat {
+  0%, 100% { transform: translateY(0px) rotate(1.5deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 2.6s ease-in-out infinite;
+}
+
+.animate-phone-float {
+  animation: phoneFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes shelfCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shelfBadgeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes shelfDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-shelf-card {
+  animation: shelfCardIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shelf-badge {
+  animation: shelfBadgeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shelf-drawer {
+  animation: shelfDrawerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan-beam,
+  .animate-phone-float,
+  .animate-shelf-card,
+  .animate-shelf-badge,
+  .animate-shelf-drawer {
+    animation: none !important;
+  }
+}

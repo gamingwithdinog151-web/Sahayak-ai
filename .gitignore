@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+**/node_modules/
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Python caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Environment secrets (never commit real .env files)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!server/.env.example
+!client/.env.example
+!ai-service/.env.example
+
+# Local runtime databases, uploads & build outputs
+server/data/
+data/
+client/dist/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
