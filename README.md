@@ -9,6 +9,7 @@ Instead of manually checking every product and writing orders by hand, Sahayak A
 > 🚀 **Built as a prototype for participation in the IQ Hackathon.**
 
 ---
+Protype url :https://sahayak-ai-iq-y9i7.onrender.com/app
 
 ## 📌 Table of Contents
 
